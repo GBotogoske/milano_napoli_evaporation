@@ -7,19 +7,19 @@
 #include "TSystem.h"
 #include "TString.h"
 
-void read_caen_to_root(const char* input = "/mnt/usb/milano/20260513_Napoli_ptp/new_data/run4/0_wave0.dat", const char* folder = "data")
+void read_caen_to_root(const char* input = "/mnt/usb/milano/20260513_Napoli_ptp/new_data/run5/0_wave0.dat", const char* folder = "data")
 {
     CAENWaveDumpReader reader(input);
     long long nEvents = count_caen_events(input);
 
-    TString basename = gSystem->BaseName(input);
-    if (basename.EndsWith(".dat"))
-    {
-        basename.Remove(basename.Length() - 4);
-    }
+    TString inputPath = input;
+    TString dirName = gSystem->DirName(inputPath.Data());
+    TString runName = gSystem->BaseName(dirName.Data());
 
     gSystem->mkdir(folder, kTRUE);
-    TString output = Form("%s/%s_analysed.root",folder,basename.Data());
+
+    // Salva como data/run1.root
+    TString output = Form("%s/%s.root", folder, runName.Data());
     TFile* fout = new TFile(output, "RECREATE");
     TTree* tree = new TTree("t", "CAEN waveform data");
 
@@ -67,7 +67,7 @@ void read_caen_to_root(const char* input = "/mnt/usb/milano/20260513_Napoli_ptp/
         data->calc_tstart(800,1050);
         data->calc_tcrossingzero(1150,2000);
         data->calc_integral(950,1175);
-        data->calc_fastintegral(950,1050);
+        data->calc_fastintegral(950,1000);
         data->calc_prompt();
         data->calc_amplitude(950,1175);
 
@@ -88,5 +88,5 @@ void read_caen_to_root(const char* input = "/mnt/usb/milano/20260513_Napoli_ptp/
     fout->Write();
     fout->Close();
 
-    std::cout << "Saved ROOT file: " << output << std::endl;
+    std::cout << "\n #Saved ROOT file: " << output << std::endl;
 }
